@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block page_title %}Bulk Attendance{% endblock %}
+{% block content %}
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ formset.management_form }}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Student</th><th>Status</th><th>Note</th></tr></thead>
+      <tbody>
+      {% for form in formset %}
+        <tr><td>{{ form.instance.student.roll_number }} · {{ form.instance.student.full_name }}{{ form.id }}</td><td>{{ form.status }}</td><td>{{ form.note }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <button class="btn btn-primary">Save Records</button>
+  <a class="btn btn-outline-secondary" href="{{ session.get_absolute_url }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block page_title %}Academic Management{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel"><div class="toolbar"><h2 class="h5">Departments</h2><a class="btn btn-sm btn-primary" href="{% url 'students:department_add' %}">Add</a></div>{% for item in object_list.departments %}<div class="list-line">{{ item.name }} <span>{{ item.code }}</span></div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="panel"><div class="toolbar"><h2 class="h5">Subjects</h2><a class="btn btn-sm btn-primary" href="{% url 'students:subject_add' %}">Add</a></div>{% for item in object_list.subjects %}<div class="list-line">{{ item.name }} <span>{{ item.code }}</span></div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="panel"><div class="toolbar"><h2 class="h5">Semesters</h2><a class="btn btn-sm btn-primary" href="{% url 'students:semester_add' %}">Add</a></div>{% for item in object_list.semesters %}<div class="list-line">Semester {{ item.number }}</div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="panel"><div class="toolbar"><h2 class="h5">Divisions</h2><a class="btn btn-sm btn-primary" href="{% url 'students:division_add' %}">Add</a></div>{% for item in object_list.divisions %}<div class="list-line">{{ item.name }}</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

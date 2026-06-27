@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="panel mb-4">
+  <form class="row g-3" method="get">
+    <div class="col-md-2"><select class="form-select" name="type"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+    <div class="col-md-3"><select class="form-select" name="department"><option value="">Department</option>{% for item in departments %}<option value="{{ item.pk }}">{{ item.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select class="form-select" name="student"><option value="">Student</option>{% for item in students %}<option value="{{ item.pk }}">{{ item.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select class="form-select" name="teacher"><option value="">Teacher</option>{% for item in teachers %}<option value="{{ item.pk }}">{{ item.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Go</button></div>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="metric"><span>Total</span><strong>{{ total }}</strong></div></div>
+  <div class="col-md-3"><div class="metric"><span>Present</span><strong>{{ present }}</strong></div></div>
+  <div class="col-md-3"><div class="metric"><span>Absent</span><strong>{{ absent }}</strong></div></div>
+  <div class="col-md-3"><div class="metric"><span>Rate</span><strong>{{ rate }}%</strong></div></div>
+</div>
+<div class="panel">
+  <div class="toolbar"><h2 class="h5">Results</h2><div><a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export_csv' %}?{{ request.GET.urlencode }}">CSV</a> <a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export_pdf' %}?{{ request.GET.urlencode }}">PDF</a></div></div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Teacher</th><th>Status</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.session.date }}</td><td>{{ record.student.full_name }}</td><td>{{ record.session.subject.name }}</td><td>{{ record.session.teacher.full_name }}</td><td>{{ record.get_status_display }}</td></tr>{% empty %}<tr><td colspan="5" class="text-muted">No records found.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

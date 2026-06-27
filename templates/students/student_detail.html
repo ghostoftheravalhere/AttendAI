@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block page_title %}{{ object.full_name }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="profile-row">
+    {% if object.photo %}<img class="avatar-lg" src="{{ object.photo.url }}" alt="{{ object.full_name }}">{% endif %}
+    <div><h2 class="h4">{{ object.full_name }}</h2><p class="text-muted">{{ object.enrollment }} · Roll {{ object.roll_number }}</p></div>
+  </div>
+  <dl class="row mt-4">
+    <dt class="col-sm-3">Class</dt><dd class="col-sm-9">{{ object.department.name }} / Semester {{ object.semester.number }} / {{ object.division.name }}</dd>
+    <dt class="col-sm-3">Contact</dt><dd class="col-sm-9">{{ object.email }} · {{ object.phone }}</dd>
+    <dt class="col-sm-3">DOB</dt><dd class="col-sm-9">{{ object.dob }}</dd>
+    <dt class="col-sm-3">Guardian</dt><dd class="col-sm-9">{{ object.guardian }}</dd>
+    <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ object.address }}</dd>
+  </dl>
+  <a class="btn btn-primary" href="{% url 'students:edit' object.pk %}">Edit</a>
+  <a class="btn btn-outline-danger" href="{% url 'students:delete' object.pk %}">Delete</a>
+</div>
+{% endblock %}
