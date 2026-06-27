@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Camera Status{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if available %}
+    <div class="alert alert-success">Camera {{ camera_index }} is available.</div>
+  {% else %}
+    <div class="alert alert-warning">No camera found or permission denied for camera {{ camera_index }}.</div>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}">Start Recognition</a>
+</div>
+{% endblock %}

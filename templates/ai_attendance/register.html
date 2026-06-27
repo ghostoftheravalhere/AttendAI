@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page_title %}Register Student Face{% endblock %}
+{% block content %}
+<div class="panel">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.student.id_for_label }}">Student</label>
+        {{ form.student }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.images.id_for_label }}">Face Images</label>
+        {{ form.images }}
+        <div class="form-text">{{ form.images.help_text }}</div>
+      </div>
+    </div>
+    {% if form.errors %}<div class="alert alert-danger mt-3">{{ form.errors }}</div>{% endif %}
+    <button class="btn btn-primary mt-4">Generate Embeddings</button>
+    <a class="btn btn-outline-secondary mt-4" href="{% url 'ai_attendance:start' %}">Start Recognition</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+
+from attendance.models import AttendanceSession
+from students.models import Student
+from teachers.models import Teacher
+
+from .forms import FaceRegistrationForm, RecognitionSessionForm
+from .models import RecognitionLog, StudentEmbedding, StudentImage
+from .services import AIAttendanceService, CameraService, EmbeddingService, RecognitionService
+from .services.utils import (
+    FaceProcessingError,
+    MultipleFacesFound,
+    NoFaceFound,
+    PoorLighting,
+    data_url_to_content_file,
+    image_file_to_array,
+)
+
+
+def _teacher_for_user(user):
+    return Teacher.objects.filter(user=user).first()
+
+
+def _available_sessions(user):
+    queryset = AttendanceSession.objects.select_related("subject", "teacher", "department", "semester", "division").filter(date=timezone.localdate())
+    teacher = _teacher_for_user(user)
+    if teacher and not user.is_superuser:
+        queryset = queryset.filter(teacher=teacher)
+    return queryset
+
+
+@login_required
+def register_faces(request):
+    form = FaceRegistrationForm(request.POST or None, request.FILES or None, max_images=settings.MAX_IMAGES_PER_STUDENT)
+    if request.method == "POST" and form.is_valid():
+        student = form.cleaned_data["student"]
+        files = request.FILES.getlist("images")
+        service = EmbeddingService()
+        created = 0
+        for image_file in files:
+            student_image = StudentImage.objects.create(student=student, image=image_file)
+            vector, quality = service.generate_from_upload(student_image.image)
+            StudentEmbedding.objects.create(
+                student=student,
+                image=student_image,
+                vector=vector,
+                model_name=service.model_name,
+                quality_score=quality,
+            )
+            created += 1
+        messages.success(request, f"Registered {created} face image(s) for {student.full_name}.")
+    return render(request, "ai_attendance/register.html", {"form": form})
+
+
+@login_required
+def camera_status(request):
+    available = CameraService().is_available()
+    if not available:
+        RecognitionLog.objects.create(result=RecognitionLog.Result.CAMERA_ERROR, message="No camera found or permission denied.")
+    return render(request, "ai_attendance/camera.html", {"available": available, "camera_index": settings.CAMERA_INDEX})
+
+
+@login_required
+def start_recognition(request):
+    queryset = _available_sessions(request.user)
+    form = RecognitionSessionForm(request.GET or None, queryset=queryset)
+    return render(
+        request,
+        "ai_attendance/start.html",
+        {
+            "form": form,
+            "threshold": settings.FACE_THRESHOLD,
+            "has_embeddings": StudentEmbedding.objects.exists(),
+        },
+    )
+
+
+@login_required
+def recognition_history(request):
+    logs = RecognitionLog.objects.select_related("student")[:100]
+    return render(request, "ai_attendance/history.html", {"logs": logs})
+
+
+@login_required
+def test_recognition(request):
+    if request.method == "GET":
+        return JsonResponse({
+            "camera_available": CameraService().is_available(),
+            "registered_embeddings": StudentEmbedding.objects.count(),
+            "threshold": settings.FACE_THRESHOLD,
+        })
+    session = get_object_or_404(AttendanceSession, pk=request.POST.get("session"))
+    frame_data = request.POST.get("frame", "")
+    frame_file = None
+    try:
+        frame_file = data_url_to_content_file(frame_data, name=f"recognition-{timezone.now():%Y%m%d%H%M%S}.jpg")
+        image = image_file_to_array(frame_file)
+        result = RecognitionService().recognize_array(image)
+        if not result.accepted or result.student_id is None:
+            log = RecognitionLog.objects.create(
+                result=RecognitionLog.Result.UNKNOWN,
+                confidence=result.confidence,
+                message="Unknown Person",
+                frame=frame_file,
+            )
+            return JsonResponse({"status": log.result, "message": log.message, "confidence": result.confidence, "name": "Unknown Person"})
+        student = Student.objects.get(pk=result.student_id)
+        teacher = _teacher_for_user(request.user) or session.teacher
+        marked = AIAttendanceService().mark_present(
+            student=student,
+            teacher=teacher,
+            session=session,
+            confidence=result.confidence,
+            frame=frame_file,
+        )
+        return JsonResponse({
+            "status": marked.log.result,
+            "message": marked.log.message,
+            "confidence": result.confidence,
+            "name": student.full_name,
+        })
+    except NoFaceFound as exc:
+        log = RecognitionLog.objects.create(result=RecognitionLog.Result.NO_FACE, message=str(exc), frame=frame_file)
+    except MultipleFacesFound as exc:
+        log = RecognitionLog.objects.create(result=RecognitionLog.Result.MULTIPLE_FACES, message=str(exc), frame=frame_file)
+    except PoorLighting as exc:
+        log = RecognitionLog.objects.create(result=RecognitionLog.Result.ERROR, message=str(exc), frame=frame_file)
+    except FaceProcessingError as exc:
+        log = RecognitionLog.objects.create(result=RecognitionLog.Result.ERROR, message=str(exc), frame=frame_file)
+    except Exception as exc:
+        log = RecognitionLog.objects.create(result=RecognitionLog.Result.ERROR, message="Recognition failed.", frame=frame_file)
+        return JsonResponse({"status": log.result, "message": f"{log.message} {exc}", "confidence": 0}, status=400)
+    return JsonResponse({"status": log.result, "message": log.message, "confidence": 0}, status=400)
+
+# Create your views here.

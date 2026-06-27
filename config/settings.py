@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'students',
     'teachers',
     'attendance',
+    'ai_attendance',
     'reports',
     'dashboard',
 ]
@@ -137,3 +138,8 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+FACE_THRESHOLD = float(os.environ.get("FACE_THRESHOLD", "80"))
+CAMERA_INDEX = int(os.environ.get("CAMERA_INDEX", "0"))
+IMAGE_SIZE = int(os.environ.get("IMAGE_SIZE", "224"))
+MAX_IMAGES_PER_STUDENT = int(os.environ.get("MAX_IMAGES_PER_STUDENT", "5"))

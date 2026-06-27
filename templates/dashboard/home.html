@@ -7,6 +7,19 @@
   <div class="col-md-3"><div class="metric"><span>Today</span><strong>{{ today_sessions }}</strong></div></div>
   <div class="col-md-3"><div class="metric"><span>Attendance</span><strong>{{ attendance_rate }}%</strong></div></div>
 </div>
+<div class="panel mb-4">
+  <div class="toolbar">
+    <div>
+      <h2 class="h5 mb-1">AI Attendance</h2>
+      <div class="text-muted small">{{ face_embedding_count }} registered face embedding(s)</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}">Register Face</a>
+      <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}">Start Recognition</a>
+      <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}">Attendance Logs</a>
+    </div>
+  </div>
+</div>
 <div class="row g-4">
   <div class="col-lg-7">
     <div class="panel">

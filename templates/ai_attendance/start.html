@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block page_title %}AI Face Recognition{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="toolbar">
+        <div>
+          <h2 class="h5 mb-1">Live Camera</h2>
+          <div class="text-muted small">Confidence threshold: {{ threshold }}%</div>
+        </div>
+        <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:camera' %}">Test Camera</a>
+      </div>
+      <video id="aiVideo" class="camera-preview" autoplay muted playsinline></video>
+      <canvas id="aiCanvas" class="d-none"></canvas>
+      <div id="aiStatus" class="status-box mt-3">Camera stopped.</div>
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary" id="startCamera" type="button">Start Recognition</button>
+        <button class="btn btn-outline-danger" id="stopCamera" type="button">Stop</button>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel mb-4">
+      <h2 class="h5">Attendance Session</h2>
+      {% if has_embeddings %}
+        <form id="recognitionForm">{{ form.session }}</form>
+        {% if not form.fields.session.queryset.exists %}
+          <div class="alert alert-warning mt-3">Create a today's attendance session before starting AI recognition.</div>
+        {% endif %}
+      {% else %}
+        <div class="alert alert-warning">Register at least one student face before starting recognition.</div>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h2 class="h5">Quick Actions</h2>
+      <div class="d-grid gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}">Register Face</a>
+        <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}">Recognition History</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/ai_attendance.js' %}"></script>
+{% endblock %}

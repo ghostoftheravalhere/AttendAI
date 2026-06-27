@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from attendance.models import AttendanceRecord, AttendanceSession
 from attendance.services import AttendanceAnalyticsService
+from ai_attendance.models import RecognitionLog, StudentEmbedding
 from students.models import Department, Student
 from teachers.models import Teacher
 
@@ -38,6 +39,8 @@ def home(request):
         "today_sessions": AttendanceSession.objects.filter(date=today).count(),
         "attendance_rate": attendance_rate,
         "recent_sessions": AttendanceSession.objects.select_related("subject", "teacher", "department")[:8],
+        "face_embedding_count": StudentEmbedding.objects.count(),
+        "recent_ai_logs": RecognitionLog.objects.select_related("student")[:5],
         "department_labels": [item["name"] for item in department_stats],
         "department_counts": [item["student_count"] for item in department_stats],
         "status_labels": [item["status"].title() for item in status_stats],

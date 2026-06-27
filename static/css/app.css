@@ -119,6 +119,33 @@ body {
   color: var(--muted);
 }
 
+.camera-preview {
+  width: 100%;
+  min-height: 360px;
+  background: #111827;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.status-box {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8fafc;
+  color: var(--ink);
+}
+
+.status-ok {
+  background: #ecfdf3;
+  border-color: #abefc6;
+}
+
+.status-warn {
+  background: #fffaeb;
+  border-color: #fedf89;
+}
+
 .auth-body {
   min-height: 100vh;
   display: grid;
