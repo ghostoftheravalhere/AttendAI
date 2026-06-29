@@ -22,7 +22,8 @@ class RecognitionService:
     _cache_signature: tuple[int, int | None] | None = None
 
     def __init__(self, threshold: float | None = None) -> None:
-        self.threshold = settings.FACE_THRESHOLD if threshold is None else threshold
+        raw_threshold = settings.FACE_THRESHOLD if threshold is None else threshold
+        self.threshold = raw_threshold / 100 if raw_threshold > 1 else raw_threshold
         self.embedding_service = EmbeddingService()
 
     @classmethod
@@ -53,11 +54,11 @@ class RecognitionService:
         for student_id, student_name, stored_vector in self._registered_embeddings():
             if len(vector) != len(stored_vector):
                 continue
-            score = cosine_similarity(vector, stored_vector) * 100
+            score = cosine_similarity(vector, stored_vector)
             if score > best_score:
                 best_score = score
                 best_student_id = student_id
                 best_student_name = student_name
         if best_student_id and best_score >= self.threshold:
-            return RecognitionResult(best_student_id, best_student_name, round(best_score, 2), True, "Recognized")
-        return RecognitionResult(None, "Unknown Person", round(best_score, 2), False, "Unknown Person")
+            return RecognitionResult(best_student_id, best_student_name, round(best_score * 100, 2), True, "Recognized")
+        return RecognitionResult(None, "Unknown Person", round(best_score * 100, 2), False, "Unknown Person")

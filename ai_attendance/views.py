@@ -84,12 +84,13 @@ def start_recognition(request):
     queryset = _available_sessions(request.user)
     form = RecognitionSessionForm(request.GET or None, queryset=queryset)
     session_count = queryset.count()
+    threshold = settings.FACE_THRESHOLD / 100 if settings.FACE_THRESHOLD > 1 else settings.FACE_THRESHOLD
     return render(
         request,
         "ai_attendance/start.html",
         {
             "form": form,
-            "threshold": settings.FACE_THRESHOLD,
+            "threshold": round(threshold * 100, 2),
             "has_embeddings": StudentEmbedding.objects.exists(),
             "session_count": session_count,
         },
