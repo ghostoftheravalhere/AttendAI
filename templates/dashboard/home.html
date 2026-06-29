@@ -2,10 +2,11 @@
 {% block page_title %}Dashboard{% endblock %}
 {% block content %}
 <div class="row g-3 mb-4">
-  <div class="col-md-3"><div class="metric"><span>Students</span><strong>{{ student_count }}</strong></div></div>
-  <div class="col-md-3"><div class="metric"><span>Teachers</span><strong>{{ teacher_count }}</strong></div></div>
-  <div class="col-md-3"><div class="metric"><span>Today</span><strong>{{ today_sessions }}</strong></div></div>
-  <div class="col-md-3"><div class="metric"><span>Attendance</span><strong>{{ attendance_rate }}%</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-mortarboard me-1"></i>Total Students</span><strong>{{ student_count }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-check-circle me-1"></i>Present Today</span><strong>{{ present_today }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-x-circle me-1"></i>Absent Today</span><strong>{{ absent_today }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-cpu me-1"></i>AI Recognitions</span><strong>{{ ai_recognitions_today }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-pie-chart me-1"></i>Attendance</span><strong>{{ attendance_rate }}%</strong></div></div>
 </div>
 <div class="panel mb-4">
   <div class="toolbar">
@@ -14,9 +15,9 @@
       <div class="text-muted small">{{ face_embedding_count }} registered face embedding(s)</div>
     </div>
     <div class="d-flex gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}">Register Face</a>
-      <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}">Start Recognition</a>
-      <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}">Attendance Logs</a>
+      <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}"><i class="bi bi-person-bounding-box"></i> Register Face</a>
+      <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}"><i class="bi bi-play-circle"></i> Start Recognition</a>
+      <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}"><i class="bi bi-clock-history"></i> Attendance Logs</a>
     </div>
   </div>
 </div>
@@ -25,7 +26,7 @@
     <div class="panel">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Recent Attendance</h2>
-        <a class="btn btn-primary btn-sm" href="{% url 'attendance:mark' %}">Mark Attendance</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'attendance:mark' %}"><i class="bi bi-plus-circle"></i> Mark Attendance</a>
       </div>
       <div class="table-responsive">
         <table class="table align-middle">

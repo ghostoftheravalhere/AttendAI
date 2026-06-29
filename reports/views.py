@@ -27,6 +27,8 @@ def filtered_records(request):
         records = records.filter(session__date__gte=today - timedelta(days=7))
     elif report_type == "monthly":
         records = records.filter(session__date__year=today.year, session__date__month=today.month)
+    elif report_type == "student":
+        records = records.order_by("student__first_name", "student__last_name", "-session__date")
     department = request.GET.get("department")
     student = request.GET.get("student")
     teacher = request.GET.get("teacher")
@@ -58,6 +60,10 @@ def report_index(request):
         "present": present,
         "absent": records.filter(status=AttendanceRecord.Status.ABSENT).count(),
         "rate": round((present / total) * 100, 2) if total else 0,
+        "report_type": request.GET.get("type", "daily"),
+        "selected_department": request.GET.get("department", ""),
+        "selected_student": request.GET.get("student", ""),
+        "selected_teacher": request.GET.get("teacher", ""),
     }
     return render(request, "reports/index.html", context)
 

@@ -70,6 +70,7 @@ body {
 
 .metric {
   padding: 18px;
+  min-height: 110px;
 }
 
 .metric span {
@@ -83,6 +84,12 @@ body {
   font-size: 1.8rem;
   line-height: 1.1;
   margin-top: 6px;
+}
+
+.metric i,
+.toolbar i,
+.btn i {
+  vertical-align: -0.08em;
 }
 
 .toolbar {
@@ -121,7 +128,8 @@ body {
 
 .camera-preview {
   width: 100%;
-  min-height: 360px;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
   background: #111827;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -187,10 +195,24 @@ body {
 
   .sidebar {
     position: static;
+    padding: 16px;
+  }
+
+  .sidebar .nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .topbar, .toolbar {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .camera-preview {
+    min-height: 220px;
   }
 }

@@ -33,6 +33,11 @@ class FaceRegistrationForm(BootstrapFormMixin, forms.Form):
             raise forms.ValidationError("Upload at least one image.")
         if len(files) > self.max_images:
             raise forms.ValidationError(f"Upload no more than {self.max_images} images at a time.")
+        for file in files:
+            if file.size > 5 * 1024 * 1024:
+                raise forms.ValidationError(f"{file.name} is larger than 5 MB.")
+            if file.content_type and not file.content_type.startswith("image/"):
+                raise forms.ValidationError(f"{file.name} is not an image file.")
         return files
 
 

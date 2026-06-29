@@ -42,18 +42,32 @@ def register_faces(request):
         files = request.FILES.getlist("images")
         service = EmbeddingService()
         created = 0
+        failed = 0
         for image_file in files:
             student_image = StudentImage.objects.create(student=student, image=image_file)
-            vector, quality = service.generate_from_upload(student_image.image)
-            StudentEmbedding.objects.create(
-                student=student,
-                image=student_image,
-                vector=vector,
-                model_name=service.model_name,
-                quality_score=quality,
-            )
-            created += 1
-        messages.success(request, f"Registered {created} face image(s) for {student.full_name}.")
+            try:
+                vector, quality = service.generate_from_upload(student_image.image)
+                StudentEmbedding.objects.create(
+                    student=student,
+                    image=student_image,
+                    vector=vector,
+                    model_name=service.model_name,
+                    quality_score=quality,
+                )
+                created += 1
+            except FaceProcessingError as exc:
+                failed += 1
+                student_image.delete()
+                messages.warning(request, f"{image_file.name}: {exc}")
+            except Exception as exc:
+                failed += 1
+                student_image.delete()
+                messages.warning(request, f"{image_file.name}: embedding failed ({exc}).")
+        RecognitionService.clear_cache()
+        if created:
+            messages.success(request, f"Registered {created} face image(s) for {student.full_name}.")
+        if failed:
+            messages.warning(request, f"{failed} image(s) could not be registered.")
     return render(request, "ai_attendance/register.html", {"form": form})
 
 
@@ -69,6 +83,7 @@ def camera_status(request):
 def start_recognition(request):
     queryset = _available_sessions(request.user)
     form = RecognitionSessionForm(request.GET or None, queryset=queryset)
+    session_count = queryset.count()
     return render(
         request,
         "ai_attendance/start.html",
@@ -76,6 +91,7 @@ def start_recognition(request):
             "form": form,
             "threshold": settings.FACE_THRESHOLD,
             "has_embeddings": StudentEmbedding.objects.exists(),
+            "session_count": session_count,
         },
     )
 
@@ -94,7 +110,7 @@ def test_recognition(request):
             "registered_embeddings": StudentEmbedding.objects.count(),
             "threshold": settings.FACE_THRESHOLD,
         })
-    session = get_object_or_404(AttendanceSession, pk=request.POST.get("session"))
+    session = get_object_or_404(_available_sessions(request.user), pk=request.POST.get("session"))
     frame_data = request.POST.get("frame", "")
     frame_file = None
     try:
@@ -105,7 +121,7 @@ def test_recognition(request):
             log = RecognitionLog.objects.create(
                 result=RecognitionLog.Result.UNKNOWN,
                 confidence=result.confidence,
-                message="Unknown Person",
+                message="Unknown face ignored.",
                 frame=frame_file,
             )
             return JsonResponse({"status": log.result, "message": log.message, "confidence": result.confidence, "name": "Unknown Person"})

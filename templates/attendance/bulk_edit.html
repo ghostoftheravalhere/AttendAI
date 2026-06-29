@@ -9,7 +9,7 @@
       <thead><tr><th>Student</th><th>Status</th><th>Note</th></tr></thead>
       <tbody>
       {% for form in formset %}
-        <tr><td>{{ form.instance.student.roll_number }} · {{ form.instance.student.full_name }}{{ form.id }}</td><td>{{ form.status }}</td><td>{{ form.note }}</td></tr>
+        <tr><td>{{ form.instance.student.roll_number }} - {{ form.instance.student.full_name }}{{ form.id }}</td><td>{{ form.status }}</td><td>{{ form.note }}</td></tr>
       {% endfor %}
       </tbody>
     </table>

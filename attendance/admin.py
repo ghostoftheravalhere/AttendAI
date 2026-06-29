@@ -19,7 +19,7 @@ class AttendanceSessionAdmin(admin.ModelAdmin):
 
 @admin.register(AttendanceRecord)
 class AttendanceRecordAdmin(admin.ModelAdmin):
-    list_display = ("session", "student", "status", "updated_at")
+    list_display = ("session", "student", "status", "marked_at", "updated_at")
     list_filter = ("status", "session__date", "session__department")
     search_fields = ("student__first_name", "student__last_name", "student__enrollment")
 

@@ -6,7 +6,7 @@ from students.models import Student
 
 class StudentImage(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="face_images")
-    image = models.ImageField(upload_to="students/faces/")
+    image = models.ImageField(upload_to="students/")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -25,8 +25,13 @@ class StudentEmbeddingAdmin(admin.ModelAdmin):
 
 @admin.register(RecognitionLog)
 class RecognitionLogAdmin(admin.ModelAdmin):
-    list_display = ("created_at", "result", "student", "confidence", "message")
+    list_display = ("created_at", "result", "student", "confidence", "message", "frame_preview")
     list_filter = ("result", "created_at")
     search_fields = ("student__first_name", "student__last_name", "student__enrollment", "message")
+
+    def frame_preview(self, obj: RecognitionLog) -> str:
+        if obj.frame:
+            return format_html('<img src="{}" style="height:42px;width:42px;border-radius:6px;object-fit:cover;">', obj.frame.url)
+        return "-"
 
 # Register your models here.

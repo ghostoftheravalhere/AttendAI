@@ -42,6 +42,7 @@ class AttendanceRecord(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="attendance_records")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PRESENT)
     note = models.CharField(max_length=255, blank=True)
+    marked_at = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -14,13 +14,14 @@ from teachers.models import Teacher
 def home(request):
     today = timezone.localdate()
     records = AttendanceRecord.objects.all()
+    today_records = records.filter(session__date=today)
     present_statuses = [
         AttendanceRecord.Status.PRESENT,
         AttendanceRecord.Status.LATE,
         AttendanceRecord.Status.EXCUSED,
     ]
-    total_records = records.count()
-    present_records = records.filter(status__in=present_statuses).count()
+    total_records = today_records.count()
+    present_records = today_records.filter(status__in=present_statuses).count()
     attendance_rate = round((present_records / total_records) * 100, 2) if total_records else 0
     department_stats = list(
         Department.objects.annotate(student_count=Count("students"))
@@ -37,6 +38,9 @@ def home(request):
         "student_count": Student.objects.count(),
         "teacher_count": Teacher.objects.count(),
         "today_sessions": AttendanceSession.objects.filter(date=today).count(),
+        "present_today": present_records,
+        "absent_today": today_records.filter(status=AttendanceRecord.Status.ABSENT).count(),
+        "ai_recognitions_today": RecognitionLog.objects.filter(created_at__date=today).count(),
         "attendance_rate": attendance_rate,
         "recent_sessions": AttendanceSession.objects.select_related("subject", "teacher", "department")[:8],
         "face_embedding_count": StudentEmbedding.objects.count(),

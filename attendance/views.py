@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import modelformset_factory
 from django.shortcuts import get_object_or_404, redirect, render
@@ -69,6 +70,7 @@ class AttendanceSessionDeleteView(AdminRequiredMixin, DeleteView):
     template_name = "confirm_delete.html"
 
 
+@login_required
 def bulk_edit_records(request, pk: int):
     session = get_object_or_404(AttendanceSession, pk=pk)
     AttendanceBulkService().create_missing_records(session)

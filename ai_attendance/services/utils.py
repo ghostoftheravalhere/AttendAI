@@ -42,9 +42,17 @@ def image_file_to_array(image_file) -> np.ndarray:
 
 
 def data_url_to_content_file(data_url: str, name: str = "frame.jpg") -> ContentFile:
+    if not data_url:
+        raise FaceProcessingError("No camera frame received.")
     if "," in data_url:
         data_url = data_url.split(",", 1)[1]
-    return ContentFile(base64.b64decode(data_url), name=name)
+    try:
+        data = base64.b64decode(data_url)
+    except Exception as exc:
+        raise FaceProcessingError("Invalid camera frame.") from exc
+    if len(data) > 6 * 1024 * 1024:
+        raise FaceProcessingError("Camera frame is too large.")
+    return ContentFile(data, name=name)
 
 
 def detect_single_face(image: np.ndarray) -> DetectedFace:

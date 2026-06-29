@@ -16,8 +16,8 @@
       </div>
     </div>
     {% if form.errors %}<div class="alert alert-danger mt-3">{{ form.errors }}</div>{% endif %}
-    <button class="btn btn-primary mt-4">Generate Embeddings</button>
-    <a class="btn btn-outline-secondary mt-4" href="{% url 'ai_attendance:start' %}">Start Recognition</a>
+    <button class="btn btn-primary mt-4"><i class="bi bi-cpu"></i> Generate Embeddings</button>
+    <a class="btn btn-outline-secondary mt-4" href="{% url 'ai_attendance:start' %}"><i class="bi bi-play-circle"></i> Start Recognition</a>
   </form>
 </div>
 {% endblock %}

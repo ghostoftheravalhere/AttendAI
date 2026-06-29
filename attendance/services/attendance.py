@@ -14,7 +14,11 @@ class AttendanceBulkService:
         )
         created = 0
         for student in students:
-            _, was_created = AttendanceRecord.objects.get_or_create(session=session, student=student)
+            _, was_created = AttendanceRecord.objects.get_or_create(
+                session=session,
+                student=student,
+                defaults={"status": AttendanceRecord.Status.ABSENT},
+            )
             created += int(was_created)
         return created
 
