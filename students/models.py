@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
@@ -59,6 +60,7 @@ class Student(models.Model):
 
     phone_validator = RegexValidator(r"^[0-9+\-\s]{7,20}$", "Enter a valid phone number.")
 
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True, null=True, related_name="student_profile")
     photo = models.ImageField(upload_to="students/", blank=True, null=True)
     first_name = models.CharField(max_length=80)
     last_name = models.CharField(max_length=80)

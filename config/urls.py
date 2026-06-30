@@ -30,5 +30,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 ]
 
+handler403 = "accounts.views.permission_denied"
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

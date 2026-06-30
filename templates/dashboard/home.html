@@ -15,9 +15,11 @@
       <div class="text-muted small">{{ face_embedding_count }} registered face embedding(s)</div>
     </div>
     <div class="d-flex gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}"><i class="bi bi-person-bounding-box"></i> Register Face</a>
-      <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}"><i class="bi bi-play-circle"></i> Start Recognition</a>
-      <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}"><i class="bi bi-clock-history"></i> Attendance Logs</a>
+      {% if is_admin_or_teacher %}
+        <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}"><i class="bi bi-person-bounding-box"></i> Register Face</a>
+        <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}"><i class="bi bi-play-circle"></i> Start Recognition</a>
+        <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}"><i class="bi bi-clock-history"></i> Attendance Logs</a>
+      {% endif %}
     </div>
   </div>
 </div>
@@ -26,7 +28,7 @@
     <div class="panel">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Recent Attendance</h2>
-        <a class="btn btn-primary btn-sm" href="{% url 'attendance:mark' %}"><i class="bi bi-plus-circle"></i> Mark Attendance</a>
+        {% if is_admin_or_teacher %}<a class="btn btn-primary btn-sm" href="{% url 'attendance:mark' %}"><i class="bi bi-plus-circle"></i> Mark Attendance</a>{% endif %}
       </div>
       <div class="table-responsive">
         <table class="table align-middle">

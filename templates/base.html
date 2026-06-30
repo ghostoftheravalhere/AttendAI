@@ -16,12 +16,12 @@
     <nav class="nav flex-column gap-1">
       <a class="nav-link" href="{% url 'dashboard:home' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
       <a class="nav-link" href="{% url 'students:list' %}"><i class="bi bi-mortarboard me-2"></i>Students</a>
-      <a class="nav-link" href="{% url 'teachers:list' %}"><i class="bi bi-person-workspace me-2"></i>Teachers</a>
-      <a class="nav-link" href="{% url 'students:masters' %}"><i class="bi bi-diagram-3 me-2"></i>Academics</a>
+      {% if is_admin_or_teacher %}<a class="nav-link" href="{% url 'teachers:list' %}"><i class="bi bi-person-workspace me-2"></i>Teachers</a>{% endif %}
+      {% if is_admin_role %}<a class="nav-link" href="{% url 'students:masters' %}"><i class="bi bi-diagram-3 me-2"></i>Academics</a>{% endif %}
       <a class="nav-link" href="{% url 'attendance:list' %}"><i class="bi bi-calendar-check me-2"></i>Attendance</a>
-      <a class="nav-link" href="{% url 'ai_attendance:start' %}"><i class="bi bi-webcam me-2"></i>AI Attendance</a>
+      {% if is_admin_or_teacher %}<a class="nav-link" href="{% url 'ai_attendance:start' %}"><i class="bi bi-webcam me-2"></i>AI Attendance</a>{% endif %}
       <a class="nav-link" href="{% url 'reports:index' %}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</a>
-      <a class="nav-link" href="/admin/"><i class="bi bi-gear me-2"></i>Admin</a>
+      {% if user.is_staff %}<a class="nav-link" href="/admin/"><i class="bi bi-gear me-2"></i>Admin</a>{% endif %}
     </nav>
   </aside>
   <main class="content">

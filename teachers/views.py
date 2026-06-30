@@ -3,13 +3,13 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from accounts.mixins import AdminRequiredMixin, StaffRequiredMixin
+from accounts.mixins import AdminRequiredMixin, TeacherRequiredMixin
 
 from .forms import TeacherForm
 from .models import Teacher
 
 
-class TeacherListView(LoginRequiredMixin, ListView):
+class TeacherListView(TeacherRequiredMixin, ListView):
     model = Teacher
     paginate_by = 10
     template_name = "teachers/teacher_list.html"
@@ -25,12 +25,12 @@ class TeacherListView(LoginRequiredMixin, ListView):
         return queryset
 
 
-class TeacherDetailView(LoginRequiredMixin, DetailView):
+class TeacherDetailView(TeacherRequiredMixin, DetailView):
     model = Teacher
     template_name = "teachers/teacher_detail.html"
 
 
-class TeacherCreateView(StaffRequiredMixin, CreateView):
+class TeacherCreateView(AdminRequiredMixin, CreateView):
     model = Teacher
     form_class = TeacherForm
     template_name = "form.html"
@@ -39,7 +39,7 @@ class TeacherCreateView(StaffRequiredMixin, CreateView):
         return super().get_context_data(title="Add Teacher", cancel_url=reverse_lazy("teachers:list"), **kwargs)
 
 
-class TeacherUpdateView(StaffRequiredMixin, UpdateView):
+class TeacherUpdateView(AdminRequiredMixin, UpdateView):
     model = Teacher
     form_class = TeacherForm
     template_name = "form.html"

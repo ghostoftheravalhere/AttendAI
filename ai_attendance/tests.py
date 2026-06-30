@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.models import Profile
 from attendance.models import AttendanceRecord, AttendanceSession
 from students.models import Department, Division, Semester, Student, Subject
 from teachers.models import Teacher
@@ -17,6 +18,8 @@ from .services import AIAttendanceService, CameraService, RecognitionService
 class AIAttendanceBase(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="teacher", password="pass")
+        self.user.profile.role = Profile.Role.TEACHER
+        self.user.profile.save()
         self.department = Department.objects.create(name="Computer Science", code="CSE")
         self.semester = Semester.objects.create(number=1)
         self.division = Division.objects.create(name="A")

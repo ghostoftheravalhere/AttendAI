@@ -1,10 +1,12 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
+from accounts.mixins import is_admin_or_teacher
 from attendance.models import AttendanceSession
 from students.models import Student
 from teachers.models import Teacher
@@ -26,6 +28,11 @@ def _teacher_for_user(user):
     return Teacher.objects.filter(user=user).first()
 
 
+def _require_teacher_or_admin(user):
+    if not is_admin_or_teacher(user):
+        raise PermissionDenied
+
+
 def _available_sessions(user):
     queryset = AttendanceSession.objects.select_related("subject", "teacher", "department", "semester", "division").filter(date=timezone.localdate())
     teacher = _teacher_for_user(user)
@@ -36,6 +43,7 @@ def _available_sessions(user):
 
 @login_required
 def register_faces(request):
+    _require_teacher_or_admin(request.user)
     form = FaceRegistrationForm(request.POST or None, request.FILES or None, max_images=settings.MAX_IMAGES_PER_STUDENT)
     if request.method == "POST" and form.is_valid():
         student = form.cleaned_data["student"]
@@ -73,6 +81,7 @@ def register_faces(request):
 
 @login_required
 def camera_status(request):
+    _require_teacher_or_admin(request.user)
     available = CameraService().is_available()
     if not available:
         RecognitionLog.objects.create(result=RecognitionLog.Result.CAMERA_ERROR, message="No camera found or permission denied.")
@@ -81,6 +90,7 @@ def camera_status(request):
 
 @login_required
 def start_recognition(request):
+    _require_teacher_or_admin(request.user)
     queryset = _available_sessions(request.user)
     form = RecognitionSessionForm(request.GET or None, queryset=queryset)
     session_count = queryset.count()
@@ -99,12 +109,14 @@ def start_recognition(request):
 
 @login_required
 def recognition_history(request):
+    _require_teacher_or_admin(request.user)
     logs = RecognitionLog.objects.select_related("student")[:100]
     return render(request, "ai_attendance/history.html", {"logs": logs})
 
 
 @login_required
 def test_recognition(request):
+    _require_teacher_or_admin(request.user)
     if request.method == "GET":
         return JsonResponse({
             "camera_available": CameraService().is_available(),

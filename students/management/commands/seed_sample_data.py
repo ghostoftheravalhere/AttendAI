@@ -24,13 +24,13 @@ class Command(BaseCommand):
         admin.profile.save()
 
         teacher_user, _ = user_model.objects.get_or_create(username="teacher", defaults={"email": "teacher@example.com"})
-        teacher_user.set_password("Teacher@12345")
+        teacher_user.set_password(teacher_user.username)
         teacher_user.save()
         teacher_user.profile.role = Profile.Role.TEACHER
         teacher_user.profile.save()
 
         student_user, _ = user_model.objects.get_or_create(username="student", defaults={"email": "student@example.com"})
-        student_user.set_password("Student@12345")
+        student_user.set_password(student_user.username)
         student_user.save()
         student_user.profile.role = Profile.Role.STUDENT
         student_user.profile.save()
@@ -60,8 +60,9 @@ class Command(BaseCommand):
             ("ENR002", "R02", "Nisha", "Shah", "nisha.student@example.com"),
             ("ENR003", "R03", "Rohan", "Mehta", "rohan.student@example.com"),
         ]
+        first_student = None
         for enrollment, roll, first, last, email in students:
-            Student.objects.get_or_create(
+            student, _ = Student.objects.get_or_create(
                 enrollment=enrollment,
                 defaults={
                     "first_name": first,
@@ -78,6 +79,11 @@ class Command(BaseCommand):
                     "address": "Sample address",
                 },
             )
+            if first_student is None:
+                first_student = student
+        if first_student and not first_student.user_id:
+            first_student.user = student_user
+            first_student.save(update_fields=["user"])
 
         session, _ = AttendanceSession.objects.get_or_create(
             date=date.today(),

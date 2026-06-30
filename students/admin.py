@@ -9,6 +9,7 @@ class StudentAdmin(admin.ModelAdmin):
     list_display = ("photo_preview", "full_name", "enrollment", "roll_number", "department", "semester", "division", "status")
     list_filter = ("department", "semester", "division", "status", "gender")
     search_fields = ("first_name", "last_name", "enrollment", "roll_number", "email", "phone")
+    autocomplete_fields = ("user",)
 
     def photo_preview(self, obj: Student) -> str:
         if obj.photo:

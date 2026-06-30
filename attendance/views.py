@@ -1,13 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.forms import modelformset_factory
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from accounts.mixins import AdminRequiredMixin, StaffRequiredMixin
+from accounts.mixins import AdminRequiredMixin, TeacherRequiredMixin, is_admin_or_teacher, is_student
+from accounts.utils import student_for_user
 
 from .forms import AttendanceRecordForm, AttendanceSessionForm
 from .models import AttendanceRecord, AttendanceSession
@@ -21,13 +23,16 @@ class AttendanceSessionListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = AttendanceSession.objects.select_related("department", "semester", "division", "subject", "teacher")
+        if is_student(self.request.user):
+            student = student_for_user(self.request.user)
+            queryset = queryset.filter(records__student=student).distinct() if student else queryset.none()
         today = self.request.GET.get("today") or self.kwargs.get("today")
         if today:
             queryset = queryset.filter(date=timezone.localdate())
         return queryset
 
 
-class AttendanceSessionCreateView(StaffRequiredMixin, CreateView):
+class AttendanceSessionCreateView(TeacherRequiredMixin, CreateView):
     model = AttendanceSession
     form_class = AttendanceSessionForm
     template_name = "form.html"
@@ -47,15 +52,24 @@ class AttendanceSessionDetailView(LoginRequiredMixin, DetailView):
     template_name = "attendance/session_detail.html"
 
     def get_queryset(self):
-        return AttendanceSession.objects.select_related("department", "semester", "division", "subject", "teacher").prefetch_related("records__student")
+        queryset = AttendanceSession.objects.select_related("department", "semester", "division", "subject", "teacher").prefetch_related("records__student")
+        if is_student(self.request.user):
+            student = student_for_user(self.request.user)
+            return queryset.filter(records__student=student).distinct() if student else queryset.none()
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["summary"] = AttendanceAnalyticsService().session_summary(self.object)
+        records = self.object.records.select_related("student")
+        if is_student(self.request.user):
+            student = student_for_user(self.request.user)
+            records = records.filter(student=student) if student else records.none()
+        context["records"] = records
         return context
 
 
-class AttendanceSessionUpdateView(StaffRequiredMixin, UpdateView):
+class AttendanceSessionUpdateView(TeacherRequiredMixin, UpdateView):
     model = AttendanceSession
     form_class = AttendanceSessionForm
     template_name = "form.html"
@@ -72,6 +86,8 @@ class AttendanceSessionDeleteView(AdminRequiredMixin, DeleteView):
 
 @login_required
 def bulk_edit_records(request, pk: int):
+    if not is_admin_or_teacher(request.user):
+        raise PermissionDenied
     session = get_object_or_404(AttendanceSession, pk=pk)
     AttendanceBulkService().create_missing_records(session)
     formset_class = modelformset_factory(AttendanceRecord, form=AttendanceRecordForm, extra=0)

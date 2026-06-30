@@ -10,6 +10,8 @@ from django.utils import timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
+from accounts.mixins import is_student
+from accounts.utils import student_for_user
 from attendance.models import AttendanceRecord
 from students.models import Department, Student
 from teachers.models import Teacher
@@ -32,11 +34,16 @@ def filtered_records(request):
     department = request.GET.get("department")
     student = request.GET.get("student")
     teacher = request.GET.get("teacher")
-    if department:
+    current_student = student_for_user(request.user) if is_student(request.user) else None
+    if current_student:
+        records = records.filter(student=current_student)
+    elif is_student(request.user):
+        records = records.none()
+    if department and not is_student(request.user):
         records = records.filter(session__department_id=department)
-    if student:
+    if student and not is_student(request.user):
         records = records.filter(student_id=student)
-    if teacher:
+    if teacher and not is_student(request.user):
         records = records.filter(session__teacher_id=teacher)
     return records
 
@@ -53,9 +60,9 @@ def report_index(request):
     present = records.filter(status__in=present_statuses).count()
     context = {
         "records": records[:100],
-        "departments": Department.objects.all(),
-        "students": Student.objects.all(),
-        "teachers": Teacher.objects.all(),
+        "departments": Department.objects.none() if is_student(request.user) else Department.objects.all(),
+        "students": Student.objects.filter(pk=student_for_user(request.user).pk) if is_student(request.user) and student_for_user(request.user) else Student.objects.all(),
+        "teachers": Teacher.objects.none() if is_student(request.user) else Teacher.objects.all(),
         "total": total,
         "present": present,
         "absent": records.filter(status=AttendanceRecord.Status.ABSENT).count(),

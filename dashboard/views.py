@@ -3,6 +3,8 @@ from django.db.models import Count, Q
 from django.shortcuts import render
 from django.utils import timezone
 
+from accounts.mixins import is_student
+from accounts.utils import student_for_user
 from attendance.models import AttendanceRecord, AttendanceSession
 from attendance.services import AttendanceAnalyticsService
 from ai_attendance.models import RecognitionLog, StudentEmbedding
@@ -14,6 +16,9 @@ from teachers.models import Teacher
 def home(request):
     today = timezone.localdate()
     records = AttendanceRecord.objects.all()
+    current_student = student_for_user(request.user) if is_student(request.user) else None
+    if is_student(request.user):
+        records = records.filter(student=current_student) if current_student else records.none()
     today_records = records.filter(session__date=today)
     present_statuses = [
         AttendanceRecord.Status.PRESENT,
@@ -23,28 +28,37 @@ def home(request):
     total_records = today_records.count()
     present_records = today_records.filter(status__in=present_statuses).count()
     attendance_rate = round((present_records / total_records) * 100, 2) if total_records else 0
-    department_stats = list(
-        Department.objects.annotate(student_count=Count("students"))
-        .values("name", "student_count")
-        .order_by("name")
-    )
+    if is_student(request.user):
+        department_stats = []
+    else:
+        department_stats = list(
+            Department.objects.annotate(student_count=Count("students"))
+            .values("name", "student_count")
+            .order_by("name")
+        )
     status_stats = list(records.values("status").annotate(count=Count("id")).order_by("status"))
     analytics = AttendanceAnalyticsService()
+    students = Student.objects.filter(pk=current_student.pk) if current_student else Student.objects.none()
+    if not is_student(request.user):
+        students = Student.objects.all()
     low_attendance_count = sum(
-        1 for student in Student.objects.all()
+        1 for student in students
         if student.attendance_records.exists() and analytics.percentage_for_student(student) < 75
     )
+    recent_sessions = AttendanceSession.objects.select_related("subject", "teacher", "department")
+    if is_student(request.user):
+        recent_sessions = recent_sessions.filter(records__student=current_student).distinct() if current_student else recent_sessions.none()
     context = {
-        "student_count": Student.objects.count(),
-        "teacher_count": Teacher.objects.count(),
-        "today_sessions": AttendanceSession.objects.filter(date=today).count(),
+        "student_count": 1 if current_student else 0 if is_student(request.user) else Student.objects.count(),
+        "teacher_count": 0 if is_student(request.user) else Teacher.objects.count(),
+        "today_sessions": recent_sessions.filter(date=today).count(),
         "present_today": present_records,
         "absent_today": today_records.filter(status=AttendanceRecord.Status.ABSENT).count(),
-        "ai_recognitions_today": RecognitionLog.objects.filter(created_at__date=today).count(),
+        "ai_recognitions_today": 0 if is_student(request.user) else RecognitionLog.objects.filter(created_at__date=today).count(),
         "attendance_rate": attendance_rate,
-        "recent_sessions": AttendanceSession.objects.select_related("subject", "teacher", "department")[:8],
-        "face_embedding_count": StudentEmbedding.objects.count(),
-        "recent_ai_logs": RecognitionLog.objects.select_related("student")[:5],
+        "recent_sessions": recent_sessions[:8],
+        "face_embedding_count": 0 if is_student(request.user) else StudentEmbedding.objects.count(),
+        "recent_ai_logs": RecognitionLog.objects.none() if is_student(request.user) else RecognitionLog.objects.select_related("student")[:5],
         "department_labels": [item["name"] for item in department_stats],
         "department_counts": [item["student_count"] for item in department_stats],
         "status_labels": [item["status"].title() for item in status_stats],

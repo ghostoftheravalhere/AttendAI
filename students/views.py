@@ -3,7 +3,8 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from accounts.mixins import AdminRequiredMixin, StaffRequiredMixin
+from accounts.mixins import AdminRequiredMixin, is_student
+from accounts.utils import student_for_user
 
 from .forms import DepartmentForm, DivisionForm, SemesterForm, StudentForm, SubjectForm
 from .models import Department, Division, Semester, Student, Subject
@@ -16,6 +17,9 @@ class StudentListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = Student.objects.select_related("department", "semester", "division")
+        if is_student(self.request.user):
+            student = student_for_user(self.request.user)
+            return queryset.filter(pk=student.pk) if student else queryset.none()
         query = self.request.GET.get("q", "").strip()
         if query:
             queryset = queryset.filter(
@@ -30,8 +34,15 @@ class StudentDetailView(LoginRequiredMixin, DetailView):
     model = Student
     template_name = "students/student_detail.html"
 
+    def get_queryset(self):
+        queryset = Student.objects.select_related("department", "semester", "division")
+        if is_student(self.request.user):
+            student = student_for_user(self.request.user)
+            return queryset.filter(pk=student.pk) if student else queryset.none()
+        return queryset
 
-class StudentCreateView(StaffRequiredMixin, CreateView):
+
+class StudentCreateView(AdminRequiredMixin, CreateView):
     model = Student
     form_class = StudentForm
     template_name = "form.html"
@@ -40,7 +51,7 @@ class StudentCreateView(StaffRequiredMixin, CreateView):
         return super().get_context_data(title="Add Student", cancel_url=reverse_lazy("students:list"), **kwargs)
 
 
-class StudentUpdateView(StaffRequiredMixin, UpdateView):
+class StudentUpdateView(AdminRequiredMixin, UpdateView):
     model = Student
     form_class = StudentForm
     template_name = "form.html"

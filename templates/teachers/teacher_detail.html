@@ -13,7 +13,9 @@
     <dt class="col-sm-3">Subjects</dt><dd class="col-sm-9">{% for subject in object.subjects.all %}<span class="badge text-bg-light">{{ subject.code }}</span> {% empty %}No subjects{% endfor %}</dd>
     <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ object.address }}</dd>
   </dl>
-  <a class="btn btn-primary" href="{% url 'teachers:edit' object.pk %}">Edit</a>
-  <a class="btn btn-outline-danger" href="{% url 'teachers:delete' object.pk %}">Delete</a>
+  {% if is_admin_role %}
+    <a class="btn btn-primary" href="{% url 'teachers:edit' object.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'teachers:delete' object.pk %}">Delete</a>
+  {% endif %}
 </div>
 {% endblock %}

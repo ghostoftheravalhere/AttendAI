@@ -4,14 +4,14 @@
 <div class="panel">
   <div class="toolbar">
     <form class="d-flex gap-2" method="get"><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Search teachers"><button class="btn btn-outline-primary">Search</button></form>
-    <a class="btn btn-primary" href="{% url 'teachers:add' %}">Add Teacher</a>
+    {% if is_admin_role %}<a class="btn btn-primary" href="{% url 'teachers:add' %}">Add Teacher</a>{% endif %}
   </div>
   <div class="table-responsive">
     <table class="table align-middle">
       <thead><tr><th>Name</th><th>Employee ID</th><th>Department</th><th>Email</th><th>Status</th><th></th></tr></thead>
       <tbody>
       {% for teacher in object_list %}
-        <tr><td><a href="{{ teacher.get_absolute_url }}">{{ teacher.full_name }}</a></td><td>{{ teacher.employee_id }}</td><td>{{ teacher.department.name }}</td><td>{{ teacher.email }}</td><td><span class="badge text-bg-success">{{ teacher.get_status_display }}</span></td><td><a class="btn btn-sm btn-outline-secondary" href="{% url 'teachers:edit' teacher.pk %}">Edit</a></td></tr>
+        <tr><td><a href="{{ teacher.get_absolute_url }}">{{ teacher.full_name }}</a></td><td>{{ teacher.employee_id }}</td><td>{{ teacher.department.name }}</td><td>{{ teacher.email }}</td><td><span class="badge text-bg-success">{{ teacher.get_status_display }}</span></td><td>{% if is_admin_role %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'teachers:edit' teacher.pk %}">Edit</a>{% endif %}</td></tr>
       {% empty %}<tr><td colspan="6" class="text-muted">No teachers found.</td></tr>{% endfor %}
       </tbody>
     </table>
