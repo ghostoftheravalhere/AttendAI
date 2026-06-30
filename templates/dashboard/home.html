@@ -1,12 +1,19 @@
 {% extends "base.html" %}
 {% block page_title %}Dashboard{% endblock %}
 {% block content %}
-<div class="row g-3 mb-4">
-  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-mortarboard me-1"></i>Total Students</span><strong>{{ student_count }}</strong></div></div>
-  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-check-circle me-1"></i>Present Today</span><strong>{{ present_today }}</strong></div></div>
-  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-x-circle me-1"></i>Absent Today</span><strong>{{ absent_today }}</strong></div></div>
-  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-cpu me-1"></i>AI Recognitions</span><strong>{{ ai_recognitions_today }}</strong></div></div>
-  <div class="col-md-6 col-xl"><div class="metric"><span><i class="bi bi-pie-chart me-1"></i>Attendance</span><strong>{{ attendance_rate }}%</strong></div></div>
+<section class="dashboard-hero">
+  <div>
+    <p class="text-muted mb-1">Welcome back, {{ user.username }}</p>
+    <h2 class="h3 mb-0">Here is your attendance overview</h2>
+  </div>
+  <div class="dashboard-hero-badge"><i class="bi bi-stars"></i> Live demo workspace</div>
+</section>
+<div class="dashboard-grid mb-4">
+  <div class="col-md-6 col-xl"><div class="metric metric-teal"><span><i class="bi bi-mortarboard"></i>Total Students</span><strong data-counter>{{ student_count }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric metric-blue"><span><i class="bi bi-check-circle"></i>Present Today</span><strong data-counter>{{ present_today }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric metric-rose"><span><i class="bi bi-x-circle"></i>Absent Today</span><strong data-counter>{{ absent_today }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric metric-violet"><span><i class="bi bi-cpu"></i>AI Recognitions</span><strong data-counter>{{ ai_recognitions_today }}</strong></div></div>
+  <div class="col-md-6 col-xl"><div class="metric metric-amber"><span><i class="bi bi-pie-chart"></i>Attendance</span><strong data-counter data-suffix="%">{{ attendance_rate }}</strong></div></div>
 </div>
 <div class="panel mb-4">
   <div class="toolbar">
@@ -24,27 +31,27 @@
   </div>
 </div>
 <div class="row g-4">
-  <div class="col-lg-7">
+  <div class="col-xl-8">
     <div class="panel">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 mb-0">Recent Attendance</h2>
         {% if is_admin_or_teacher %}<a class="btn btn-primary btn-sm" href="{% url 'attendance:mark' %}"><i class="bi bi-plus-circle"></i> Mark Attendance</a>{% endif %}
       </div>
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle app-table">
           <thead><tr><th>Date</th><th>Subject</th><th>Teacher</th><th>Department</th></tr></thead>
           <tbody>
           {% for session in recent_sessions %}
             <tr><td>{{ session.date }}</td><td><a href="{{ session.get_absolute_url }}">{{ session.subject.name }}</a></td><td>{{ session.teacher.full_name }}</td><td>{{ session.department.code }}</td></tr>
-          {% empty %}<tr><td colspan="4" class="text-muted">No attendance yet.</td></tr>{% endfor %}
+          {% empty %}<tr><td colspan="4"><div class="empty-state"><i class="bi bi-calendar2-check"></i><span>No attendance yet.</span></div></td></tr>{% endfor %}
           </tbody>
         </table>
       </div>
     </div>
   </div>
-  <div class="col-lg-5">
-    <div class="panel mb-4"><h2 class="h5">Students by Department</h2><canvas id="departmentChart" data-labels="{{ department_labels|join:',' }}" data-values="{{ department_counts|join:',' }}"></canvas></div>
-    <div class="panel"><h2 class="h5">Attendance Status</h2><canvas id="statusChart" data-labels="{{ status_labels|join:',' }}" data-values="{{ status_counts|join:',' }}"></canvas></div>
+  <div class="col-xl-4">
+    <div class="panel chart-panel mb-4"><h2 class="h5">Students by Department</h2><canvas id="departmentChart" data-labels="{{ department_labels|join:',' }}" data-values="{{ department_counts|join:',' }}"></canvas></div>
+    <div class="panel chart-panel"><h2 class="h5">Attendance Status</h2><canvas id="statusChart" data-labels="{{ status_labels|join:',' }}" data-values="{{ status_counts|join:',' }}"></canvas></div>
   </div>
 </div>
 {% endblock %}

@@ -17,6 +17,18 @@ document.addEventListener("DOMContentLoaded", function () {
   let timer = null;
   let inFlight = false;
 
+  function setProcessing(processing) {
+    if (start) {
+      start.disabled = processing || Boolean(stream);
+      start.innerHTML = processing
+        ? '<span class="spinner-border spinner-border-sm me-2"></span>Processing'
+        : '<i class="bi bi-play-circle"></i> Start Recognition';
+    }
+    if (sessionSelect) {
+      sessionSelect.disabled = processing;
+    }
+  }
+
   async function recognizeFrame() {
     if (!stream || !sessionSelect || !sessionSelect.value) {
       statusBox.textContent = "Select an attendance session.";
@@ -26,6 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
     inFlight = true;
+    setProcessing(true);
     loading?.classList.remove("d-none");
     try {
       canvas.width = video.videoWidth || 640;
@@ -49,6 +62,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } finally {
       loading?.classList.add("d-none");
       inFlight = false;
+      setProcessing(false);
     }
   }
 
@@ -64,6 +78,7 @@ document.addEventListener("DOMContentLoaded", function () {
       statusBox.textContent = `Camera error: ${error.message}`;
       statusBox.className = "status-box mt-3 status-warn";
       start.disabled = false;
+      setProcessing(false);
     }
   });
 
@@ -77,6 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
     start.disabled = false;
     loading?.classList.add("d-none");
     inFlight = false;
+    setProcessing(false);
     statusBox.textContent = "Camera stopped.";
   });
 });

@@ -2,15 +2,15 @@
 {% block page_title %}{{ object.subject.name }} Attendance{% endblock %}
 {% block content %}
 <div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="metric"><span>Total</span><strong>{{ summary.total }}</strong></div></div>
-  <div class="col-md-4"><div class="metric"><span>Present</span><strong>{{ summary.present }}</strong></div></div>
-  <div class="col-md-4"><div class="metric"><span>Absent</span><strong>{{ summary.absent }}</strong></div></div>
+  <div class="col-md-4"><div class="metric metric-blue"><span><i class="bi bi-list-check"></i>Total</span><strong data-counter>{{ summary.total }}</strong></div></div>
+  <div class="col-md-4"><div class="metric metric-teal"><span><i class="bi bi-check2-circle"></i>Present</span><strong data-counter>{{ summary.present }}</strong></div></div>
+  <div class="col-md-4"><div class="metric metric-rose"><span><i class="bi bi-x-circle"></i>Absent</span><strong data-counter>{{ summary.absent }}</strong></div></div>
 </div>
 <div class="panel">
   <div class="toolbar"><h2 class="h5">{{ object.date }} - {{ object.department.code }} / {{ object.semester.number }} / {{ object.division.name }}</h2>{% if is_admin_or_teacher %}<a class="btn btn-primary" href="{% url 'attendance:bulk_edit' object.pk %}"><i class="bi bi-pencil-square"></i> Edit Records</a>{% endif %}</div>
-  <table class="table align-middle">
+  <table class="table align-middle app-table">
     <thead><tr><th>Roll</th><th>Student</th><th>Status</th><th>Note</th></tr></thead>
-    <tbody>{% for record in records %}<tr><td>{{ record.student.roll_number }}</td><td>{{ record.student.full_name }}</td><td>{{ record.get_status_display }}</td><td>{{ record.note }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for record in records %}<tr><td>{{ record.student.roll_number }}</td><td>{{ record.student.full_name }}</td><td><span class="badge status-badge">{{ record.get_status_display }}</span></td><td>{{ record.note }}</td></tr>{% empty %}<tr><td colspan="4"><div class="empty-state"><i class="bi bi-clipboard-check"></i><span>No records found.</span></div></td></tr>{% endfor %}</tbody>
   </table>
   {% if is_admin_or_teacher %}<a class="btn btn-outline-secondary" href="{% url 'attendance:edit' object.pk %}"><i class="bi bi-pencil"></i> Edit Session</a>{% endif %}
   {% if is_admin_role %}<a class="btn btn-outline-danger" href="{% url 'attendance:delete' object.pk %}"><i class="bi bi-trash"></i> Delete</a>{% endif %}

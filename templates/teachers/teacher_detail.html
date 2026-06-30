@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block page_title %}{{ object.full_name }}{% endblock %}
 {% block content %}
-<div class="panel">
+<div class="panel profile-card">
   <div class="profile-row">
-    {% if object.photo %}<img class="avatar-lg" src="{{ object.photo.url }}" alt="{{ object.full_name }}">{% endif %}
-    <div><h2 class="h4">{{ object.full_name }}</h2><p class="text-muted">{{ object.employee_id }} - {{ object.department.name }}</p></div>
+    {% if object.photo %}<img class="avatar-lg" src="{{ object.photo.url }}" alt="{{ object.full_name }}">{% else %}<div class="avatar-lg avatar-fallback">{{ object.first_name|slice:":1" }}{{ object.last_name|slice:":1" }}</div>{% endif %}
+    <div><h2 class="h4">{{ object.full_name }}</h2><p class="text-muted mb-2">{{ object.employee_id }} - {{ object.department.name }}</p><span class="badge rounded-pill text-bg-success">{{ object.get_status_display }}</span></div>
   </div>
-  <dl class="row mt-4">
+  <dl class="row profile-grid mt-4">
     <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ object.email }}</dd>
     <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ object.phone }}</dd>
     <dt class="col-sm-3">Qualification</dt><dd class="col-sm-9">{{ object.qualification }}</dd>
@@ -14,8 +14,8 @@
     <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ object.address }}</dd>
   </dl>
   {% if is_admin_role %}
-    <a class="btn btn-primary" href="{% url 'teachers:edit' object.pk %}">Edit</a>
-    <a class="btn btn-outline-danger" href="{% url 'teachers:delete' object.pk %}">Delete</a>
+    <a class="btn btn-primary" href="{% url 'teachers:edit' object.pk %}"><i class="bi bi-pencil-square"></i> Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'teachers:delete' object.pk %}"><i class="bi bi-trash"></i> Delete</a>
   {% endif %}
 </div>
 {% endblock %}

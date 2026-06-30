@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 {% block page_title %}Reports{% endblock %}
 {% block content %}
-<div class="panel mb-4">
+<div class="panel filter-panel mb-4">
   <form class="row g-3" method="get">
     <div class="col-md-2"><select class="form-select" name="type"><option value="daily" {% if report_type == "daily" %}selected{% endif %}>Daily</option><option value="weekly" {% if report_type == "weekly" %}selected{% endif %}>Weekly</option><option value="monthly" {% if report_type == "monthly" %}selected{% endif %}>Monthly</option><option value="student" {% if report_type == "student" %}selected{% endif %}>Student-wise</option></select></div>
     <div class="col-md-3"><select class="form-select" name="department"><option value="">Department</option>{% for item in departments %}<option value="{{ item.pk }}" {% if selected_department == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
     <div class="col-md-3"><select class="form-select" name="student"><option value="">Student</option>{% for item in students %}<option value="{{ item.pk }}" {% if selected_student == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.full_name }}</option>{% endfor %}</select></div>
     <div class="col-md-3"><select class="form-select" name="teacher"><option value="">Teacher</option>{% for item in teachers %}<option value="{{ item.pk }}" {% if selected_teacher == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.full_name }}</option>{% endfor %}</select></div>
-    <div class="col-md-1"><button class="btn btn-primary w-100"><i class="bi bi-funnel"></i></button></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100" title="Apply filters"><i class="bi bi-funnel"></i></button></div>
   </form>
 </div>
 <div class="row g-3 mb-4">
-  <div class="col-md-3"><div class="metric"><span>Total</span><strong>{{ total }}</strong></div></div>
-  <div class="col-md-3"><div class="metric"><span>Present</span><strong>{{ present }}</strong></div></div>
-  <div class="col-md-3"><div class="metric"><span>Absent</span><strong>{{ absent }}</strong></div></div>
-  <div class="col-md-3"><div class="metric"><span>Rate</span><strong>{{ rate }}%</strong></div></div>
+  <div class="col-md-3"><div class="metric metric-blue"><span><i class="bi bi-list-check"></i>Total</span><strong data-counter>{{ total }}</strong></div></div>
+  <div class="col-md-3"><div class="metric metric-teal"><span><i class="bi bi-check2-circle"></i>Present</span><strong data-counter>{{ present }}</strong></div></div>
+  <div class="col-md-3"><div class="metric metric-rose"><span><i class="bi bi-x-circle"></i>Absent</span><strong data-counter>{{ absent }}</strong></div></div>
+  <div class="col-md-3"><div class="metric metric-amber"><span><i class="bi bi-activity"></i>Rate</span><strong data-counter data-suffix="%">{{ rate }}</strong></div></div>
 </div>
 <div class="panel">
-  <div class="toolbar"><h2 class="h5">Results</h2><div><a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export_csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-csv"></i> CSV</a> <a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export_pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-pdf"></i> PDF</a></div></div>
-  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Teacher</th><th>Status</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.session.date }}</td><td>{{ record.student.full_name }}</td><td>{{ record.session.subject.name }}</td><td>{{ record.session.teacher.full_name }}</td><td>{{ record.get_status_display }}</td></tr>{% empty %}<tr><td colspan="5" class="text-muted">No records found.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="toolbar"><h2 class="h5">Results</h2><div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm export-btn" href="{% url 'reports:export_csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-csv"></i> CSV</a><a class="btn btn-outline-primary btn-sm export-btn" href="{% url 'reports:export_pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-pdf"></i> PDF</a></div></div>
+  <div class="table-responsive"><table class="table align-middle app-table"><thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Teacher</th><th>Status</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.session.date }}</td><td>{{ record.student.full_name }}</td><td>{{ record.session.subject.name }}</td><td>{{ record.session.teacher.full_name }}</td><td><span class="badge status-badge">{{ record.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-clipboard-data"></i><span>No records found.</span></div></td></tr>{% endfor %}</tbody></table></div>
 </div>
 {% endblock %}

@@ -5,7 +5,7 @@
   {% csrf_token %}
   {{ formset.management_form }}
   <div class="table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle app-table">
       <thead><tr><th>Student</th><th>Status</th><th>Note</th></tr></thead>
       <tbody>
       {% for form in formset %}
@@ -14,7 +14,7 @@
       </tbody>
     </table>
   </div>
-  <button class="btn btn-primary">Save Records</button>
+  <button class="btn btn-primary"><i class="bi bi-save"></i> Save Records</button>
   <a class="btn btn-outline-secondary" href="{{ session.get_absolute_url }}">Cancel</a>
 </form>
 {% endblock %}
