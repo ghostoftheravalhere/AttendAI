@@ -1,8 +1,7 @@
 from dataclasses import dataclass
 
-from django.conf import settings
-
 from ai_attendance.models import StudentEmbedding
+from ai_attendance.config import get_confidence_threshold
 
 from .embedding_service import EmbeddingService
 from .utils import cosine_similarity
@@ -22,7 +21,7 @@ class RecognitionService:
     _cache_signature: tuple[int, int | None] | None = None
 
     def __init__(self, threshold: float | None = None) -> None:
-        raw_threshold = settings.FACE_THRESHOLD if threshold is None else threshold
+        raw_threshold = get_confidence_threshold() if threshold is None else threshold
         self.threshold = raw_threshold / 100 if raw_threshold > 1 else raw_threshold
         self.embedding_service = EmbeddingService()
 

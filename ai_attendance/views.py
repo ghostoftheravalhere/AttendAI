@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from accounts.mixins import is_admin_or_teacher
@@ -11,7 +11,8 @@ from attendance.models import AttendanceSession
 from students.models import Student
 from teachers.models import Teacher
 
-from .forms import FaceRegistrationForm, RecognitionSessionForm
+from .config import default_confidence_threshold, get_confidence_threshold, reset_confidence_threshold, save_confidence_threshold
+from .forms import AIRecognitionSettingsForm, FaceRegistrationForm, RecognitionSessionForm
 from .models import RecognitionLog, StudentEmbedding, StudentImage
 from .services import AIAttendanceService, CameraService, EmbeddingService, RecognitionService
 from .services.utils import (
@@ -30,6 +31,11 @@ def _teacher_for_user(user):
 
 def _require_teacher_or_admin(user):
     if not is_admin_or_teacher(user):
+        raise PermissionDenied
+
+
+def _require_super_admin(user):
+    if not user.is_superuser:
         raise PermissionDenied
 
 
@@ -94,7 +100,7 @@ def start_recognition(request):
     queryset = _available_sessions(request.user)
     form = RecognitionSessionForm(request.GET or None, queryset=queryset)
     session_count = queryset.count()
-    threshold = settings.FACE_THRESHOLD / 100 if settings.FACE_THRESHOLD > 1 else settings.FACE_THRESHOLD
+    threshold = get_confidence_threshold()
     return render(
         request,
         "ai_attendance/start.html",
@@ -115,13 +121,42 @@ def recognition_history(request):
 
 
 @login_required
+def recognition_settings(request):
+    _require_super_admin(request.user)
+    current_threshold = get_confidence_threshold()
+    if request.method == "POST" and request.POST.get("action") == "reset":
+        reset_confidence_threshold()
+        messages.success(request, "AI confidence threshold reset to the project default.")
+        return redirect("ai_attendance:settings")
+
+    form = AIRecognitionSettingsForm(
+        request.POST or None,
+        initial={"confidence_threshold": current_threshold},
+    )
+    if request.method == "POST" and form.is_valid():
+        threshold = save_confidence_threshold(form.cleaned_data["confidence_threshold"])
+        messages.success(request, f"AI confidence threshold saved at {threshold:.2f}.")
+        return redirect("ai_attendance:settings")
+
+    return render(
+        request,
+        "ai_attendance/settings.html",
+        {
+            "form": form,
+            "current_threshold": current_threshold,
+            "default_threshold": default_confidence_threshold(),
+        },
+    )
+
+
+@login_required
 def test_recognition(request):
     _require_teacher_or_admin(request.user)
     if request.method == "GET":
         return JsonResponse({
             "camera_available": CameraService().is_available(),
             "registered_embeddings": StudentEmbedding.objects.count(),
-            "threshold": settings.FACE_THRESHOLD,
+            "threshold": get_confidence_threshold(),
         })
     session = get_object_or_404(_available_sessions(request.user), pk=request.POST.get("session"))
     frame_data = request.POST.get("frame", "")

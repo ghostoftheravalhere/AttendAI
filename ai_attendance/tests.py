@@ -1,9 +1,11 @@
 from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Profile
@@ -12,6 +14,7 @@ from students.models import Department, Division, Semester, Student, Subject
 from teachers.models import Teacher
 
 from .models import RecognitionLog, StudentEmbedding, StudentImage
+from .config import get_confidence_threshold
 from .services import AIAttendanceService, CameraService, RecognitionService
 
 
@@ -101,6 +104,24 @@ class RecognitionServiceTests(AIAttendanceBase):
         self.assertFalse(result.accepted)
         self.assertEqual(result.student_name, "Unknown Person")
 
+    @patch("ai_attendance.services.recognition_service.EmbeddingService.generate_from_array")
+    def test_recognition_uses_saved_threshold(self, generate):
+        generate.return_value = ([0.5, 0.866, 0.0], 90)
+        StudentEmbedding.objects.create(
+            student=self.student,
+            image=self.image,
+            vector=[1.0, 0.0, 0.0],
+            quality_score=90,
+        )
+        with TemporaryDirectory() as temp_dir:
+            settings_file = Path(temp_dir) / "ai-settings.json"
+            with override_settings(AI_RECOGNITION_SETTINGS_FILE=settings_file):
+                self.client.force_login(get_user_model().objects.create_superuser("admin", password="pass"))
+                response = self.client.post(reverse("ai_attendance:settings"), {"confidence_threshold": "0.95", "action": "save"})
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(get_confidence_threshold(), 0.95)
+                self.assertFalse(RecognitionService().recognize_array(object()).accepted)
+
 
 class AIAttendanceServiceTests(AIAttendanceBase):
     def test_attendance_created(self):
@@ -136,5 +157,25 @@ class AIAttendanceViewTests(AIAttendanceBase):
         response = self.client.get(reverse("ai_attendance:test"))
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["camera_available"])
+
+    def test_teacher_cannot_access_ai_settings(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("ai_attendance:settings"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_superuser_can_update_and_reset_ai_settings(self):
+        with TemporaryDirectory() as temp_dir:
+            settings_file = Path(temp_dir) / "ai-settings.json"
+            with override_settings(AI_RECOGNITION_SETTINGS_FILE=settings_file):
+                admin = get_user_model().objects.create_superuser("admin", password="pass")
+                self.client.force_login(admin)
+                response = self.client.get(reverse("ai_attendance:settings"))
+                self.assertEqual(response.status_code, 200)
+                response = self.client.post(reverse("ai_attendance:settings"), {"confidence_threshold": "0.35", "action": "save"})
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(get_confidence_threshold(), 0.35)
+                response = self.client.post(reverse("ai_attendance:settings"), {"action": "reset"})
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(get_confidence_threshold(), 0.10)
 
 # Create your tests here.

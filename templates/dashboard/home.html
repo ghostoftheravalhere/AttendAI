@@ -26,6 +26,7 @@
         <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}"><i class="bi bi-person-bounding-box"></i> Register Face</a>
         <a class="btn btn-primary" href="{% url 'ai_attendance:start' %}"><i class="bi bi-play-circle"></i> Start Recognition</a>
         <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}"><i class="bi bi-clock-history"></i> Attendance Logs</a>
+        {% if user.is_superuser %}<a class="btn btn-outline-primary" href="{% url 'ai_attendance:settings' %}"><i class="bi bi-sliders2-vertical"></i> Settings</a>{% endif %}
       {% endif %}
     </div>
   </div>

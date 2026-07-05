@@ -17,7 +17,7 @@ function renderChart(id, type) {
       labels: data.labels,
       datasets: [{
         data: data.values,
-        backgroundColor: ["#0f766e", "#2563eb", "#f59e0b", "#e11d48", "#7c3aed", "#64748b"],
+        backgroundColor: ["#2563eb", "#38bdf8", "#14b8a6", "#f59e0b", "#e11d48", "#7c3aed", "#64748b"],
         borderColor: "#ffffff",
         borderRadius: type === "bar" ? 8 : 0,
         borderWidth: type === "doughnut" ? 3 : 0,
@@ -35,9 +35,14 @@ function renderChart(id, type) {
         },
         tooltip: {
           backgroundColor: "#101828",
+          borderColor: "rgba(255, 255, 255, .14)",
+          borderWidth: 1,
+          bodySpacing: 6,
+          displayColors: true,
           padding: 12,
           cornerRadius: 8,
-          titleFont: { weight: "700" }
+          titleFont: { weight: "700" },
+          usePointStyle: true
         }
       },
       scales: type === "bar" ? {
@@ -47,6 +52,7 @@ function renderChart(id, type) {
       cutout: type === "doughnut" ? "68%" : undefined
     }
   });
+  canvas.closest(".chart-panel")?.classList.add("chart-ready");
 }
 
 function animateCounters() {
@@ -94,9 +100,22 @@ function setupToasts() {
   });
 }
 
+function setupButtonRipples() {
+  document.querySelectorAll(".btn").forEach((button) => {
+    button.addEventListener("pointerdown", (event) => {
+      const rect = button.getBoundingClientRect();
+      button.style.setProperty("--ripple-x", `${event.clientX - rect.left}px`);
+      button.style.setProperty("--ripple-y", `${event.clientY - rect.top}px`);
+      button.classList.remove("is-rippling");
+      window.requestAnimationFrame(() => button.classList.add("is-rippling"));
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   setupSidebar();
   setupToasts();
+  setupButtonRipples();
   animateCounters();
   renderChart("departmentChart", "bar");
   renderChart("statusChart", "doughnut");

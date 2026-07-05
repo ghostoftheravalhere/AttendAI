@@ -4,6 +4,8 @@ from attendance.models import AttendanceSession
 from students.forms import BootstrapFormMixin
 from students.models import Student
 
+from .config import MAX_CONFIDENCE_THRESHOLD, MIN_CONFIDENCE_THRESHOLD
+
 
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
@@ -48,4 +50,22 @@ class RecognitionSessionForm(BootstrapFormMixin, forms.Form):
         queryset = kwargs.pop("queryset")
         super().__init__(*args, **kwargs)
         self.fields["session"].queryset = queryset
+        self._bootstrap_fields()
+
+
+class AIRecognitionSettingsForm(BootstrapFormMixin, forms.Form):
+    confidence_threshold = forms.FloatField(
+        min_value=MIN_CONFIDENCE_THRESHOLD,
+        max_value=MAX_CONFIDENCE_THRESHOLD,
+        widget=forms.NumberInput(attrs={
+            "step": "0.01",
+            "min": f"{MIN_CONFIDENCE_THRESHOLD:.2f}",
+            "max": f"{MAX_CONFIDENCE_THRESHOLD:.2f}",
+            "data-threshold-input": "number",
+        }),
+        help_text="Accepted values are between 0.10 and 1.00.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._bootstrap_fields()

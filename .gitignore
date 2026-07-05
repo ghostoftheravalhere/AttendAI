@@ -8,3 +8,4 @@ staticfiles/
 .coverage
 htmlcov/
 .pytest_cache/
+work/ai_recognition_settings.json

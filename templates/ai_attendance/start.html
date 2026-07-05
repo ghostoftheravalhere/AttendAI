@@ -51,6 +51,7 @@
       <div class="d-grid gap-2">
         <a class="btn btn-outline-primary" href="{% url 'ai_attendance:register' %}"><i class="bi bi-person-plus"></i> Register Face</a>
         <a class="btn btn-outline-secondary" href="{% url 'ai_attendance:history' %}"><i class="bi bi-clock-history"></i> Recognition History</a>
+        {% if user.is_superuser %}<a class="btn btn-outline-primary" href="{% url 'ai_attendance:settings' %}"><i class="bi bi-sliders2-vertical"></i> AI Settings</a>{% endif %}
       </div>
     </div>
   </div>

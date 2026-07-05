@@ -141,6 +141,7 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 FACE_THRESHOLD = float(os.environ.get("FACE_THRESHOLD", "0.10"))
+AI_RECOGNITION_SETTINGS_FILE = os.environ.get("AI_RECOGNITION_SETTINGS_FILE", BASE_DIR / "work" / "ai_recognition_settings.json")
 CAMERA_INDEX = int(os.environ.get("CAMERA_INDEX", "0"))
 IMAGE_SIZE = int(os.environ.get("IMAGE_SIZE", "224"))
 MAX_IMAGES_PER_STUDENT = int(os.environ.get("MAX_IMAGES_PER_STUDENT", "5"))
