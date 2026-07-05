@@ -2,6 +2,13 @@
 {% block page_title %}Reports{% endblock %}
 {% block content %}
 <div class="panel filter-panel mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h2 class="h5 mb-1">{{ report_label }} Report</h2>
+      <div class="text-muted small">Filter attendance records, then export the same view to CSV or PDF.</div>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:index' %}"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+  </div>
   <form class="row g-3" method="get">
     <div class="col-md-2"><select class="form-select" name="type"><option value="daily" {% if report_type == "daily" %}selected{% endif %}>Daily</option><option value="weekly" {% if report_type == "weekly" %}selected{% endif %}>Weekly</option><option value="monthly" {% if report_type == "monthly" %}selected{% endif %}>Monthly</option><option value="student" {% if report_type == "student" %}selected{% endif %}>Student-wise</option></select></div>
     <div class="col-md-3"><select class="form-select" name="department"><option value="">Department</option>{% for item in departments %}<option value="{{ item.pk }}" {% if selected_department == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
@@ -18,6 +25,6 @@
 </div>
 <div class="panel">
   <div class="toolbar"><h2 class="h5">Results</h2><div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm export-btn" href="{% url 'reports:export_csv' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-csv"></i> CSV</a><a class="btn btn-outline-primary btn-sm export-btn" href="{% url 'reports:export_pdf' %}?{{ request.GET.urlencode }}"><i class="bi bi-filetype-pdf"></i> PDF</a></div></div>
-  <div class="table-responsive"><table class="table align-middle app-table"><thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Teacher</th><th>Status</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.session.date }}</td><td>{{ record.student.full_name }}</td><td>{{ record.session.subject.name }}</td><td>{{ record.session.teacher.full_name }}</td><td><span class="badge status-badge">{{ record.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-clipboard-data"></i><span>No records found.</span></div></td></tr>{% endfor %}</tbody></table></div>
+  <div class="table-responsive"><table class="table align-middle app-table"><thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Teacher</th><th>Status</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.session.date }}</td><td>{{ record.student.full_name }}</td><td>{{ record.session.subject.name }}</td><td>{{ record.session.teacher.full_name }}</td><td><span class="badge status-badge status-{{ record.status|lower }}">{{ record.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-clipboard-data"></i><strong>No records match these filters.</strong><span>Try another date range, department, student, or teacher.</span></div></td></tr>{% endfor %}</tbody></table></div>
 </div>
 {% endblock %}

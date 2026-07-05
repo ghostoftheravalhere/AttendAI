@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.db.models import Count, Q
 from django.shortcuts import render
 from django.utils import timezone
@@ -6,7 +7,6 @@ from django.utils import timezone
 from accounts.mixins import is_student
 from accounts.utils import student_for_user
 from attendance.models import AttendanceRecord, AttendanceSession
-from attendance.services import AttendanceAnalyticsService
 from ai_attendance.models import RecognitionLog, StudentEmbedding
 from students.models import Department, Student
 from teachers.models import Teacher
@@ -37,14 +37,27 @@ def home(request):
             .order_by("name")
         )
     status_stats = list(records.values("status").annotate(count=Count("id")).order_by("status"))
-    analytics = AttendanceAnalyticsService()
-    students = Student.objects.filter(pk=current_student.pk) if current_student else Student.objects.none()
-    if not is_student(request.user):
-        students = Student.objects.all()
-    low_attendance_count = sum(
-        1 for student in students
-        if student.attendance_records.exists() and analytics.percentage_for_student(student) < 75
-    )
+    low_attendance_count = 0
+    if is_student(request.user):
+        if current_student:
+            summary = current_student.attendance_records.aggregate(
+                total=Count("id"),
+                present=Count("id", filter=Q(status__in=present_statuses)),
+            )
+            if summary["total"] and (summary["present"] / summary["total"]) * 100 < 75:
+                low_attendance_count = 1
+    else:
+        low_attendance_count = cache.get("dashboard_low_attendance_count")
+        if low_attendance_count is None:
+            attendance_summaries = Student.objects.annotate(
+                total_records=Count("attendance_records"),
+                present_records=Count("attendance_records", filter=Q(attendance_records__status__in=present_statuses)),
+            ).filter(total_records__gt=0).values("total_records", "present_records")
+            low_attendance_count = sum(
+                1 for item in attendance_summaries
+                if (item["present_records"] / item["total_records"]) * 100 < 75
+            )
+            cache.set("dashboard_low_attendance_count", low_attendance_count, 120)
     recent_sessions = AttendanceSession.objects.select_related("subject", "teacher", "department")
     if is_student(request.user):
         recent_sessions = recent_sessions.filter(records__student=current_student).distinct() if current_student else recent_sessions.none()

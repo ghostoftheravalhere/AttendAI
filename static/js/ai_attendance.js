@@ -13,9 +13,26 @@ document.addEventListener("DOMContentLoaded", function () {
   const statusBox = document.getElementById("aiStatus");
   const loading = document.getElementById("aiLoading");
   const sessionSelect = document.getElementById("id_session");
+  const confidenceBar = document.getElementById("aiConfidenceBar");
+  const confidenceLabel = document.getElementById("aiConfidenceLabel");
   let stream = null;
   let timer = null;
   let inFlight = false;
+
+  function updateConfidence(value) {
+    const confidence = Math.max(0, Math.min(100, Number.parseFloat(value || 0)));
+    if (confidenceBar) {
+      confidenceBar.style.width = `${confidence}%`;
+    }
+    if (confidenceLabel) {
+      confidenceLabel.textContent = `${confidence.toFixed(confidence % 1 === 0 ? 0 : 2)}%`;
+    }
+  }
+
+  function setStatus(message, tone) {
+    statusBox.textContent = message;
+    statusBox.className = `status-box mt-3 ${tone || ""}`.trim();
+  }
 
   function setProcessing(processing) {
     if (start) {
@@ -27,11 +44,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (sessionSelect) {
       sessionSelect.disabled = processing;
     }
+    if (stop) {
+      stop.disabled = !stream;
+    }
   }
 
   async function recognizeFrame() {
     if (!stream || !sessionSelect || !sessionSelect.value) {
-      statusBox.textContent = "Select an attendance session.";
+      setStatus("Select an attendance session before starting recognition.", "status-warn");
       return;
     }
     if (inFlight) {
@@ -54,11 +74,17 @@ document.addEventListener("DOMContentLoaded", function () {
         body: formData
       });
       const data = await response.json();
-      statusBox.textContent = `${data.name || "Unknown Person"} - ${data.message} (${data.confidence || 0}%)`;
-      statusBox.className = response.ok ? "status-box mt-3 status-ok" : "status-box mt-3 status-warn";
+      updateConfidence(data.confidence);
+      const resultTone = data.status === "DUPLICATE"
+        ? "status-duplicate"
+        : data.status === "MARKED"
+          ? "status-ok"
+          : "status-warn";
+      const resultName = data.name || "Unknown Person";
+      setStatus(`${resultName} - ${data.message} (${data.confidence || 0}% confidence)`, resultTone);
     } catch (error) {
-      statusBox.textContent = `Recognition error: ${error.message}`;
-      statusBox.className = "status-box mt-3 status-warn";
+      updateConfidence(0);
+      setStatus(`Recognition error: ${error.message}`, "status-warn");
     } finally {
       loading?.classList.add("d-none");
       inFlight = false;
@@ -68,15 +94,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
   start?.addEventListener("click", async function () {
     try {
+      if (!sessionSelect || !sessionSelect.value) {
+        setStatus("Select an attendance session before starting recognition.", "status-warn");
+        return;
+      }
       start.disabled = true;
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error("Camera access is not supported in this browser.");
+      }
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+        audio: false
+      });
       video.srcObject = stream;
-      statusBox.textContent = "Recognition running.";
+      setStatus("Recognition running. Keep the face centered and well lit.", "status-duplicate");
+      setProcessing(false);
       await recognizeFrame();
       timer = window.setInterval(recognizeFrame, 3000);
     } catch (error) {
-      statusBox.textContent = `Camera error: ${error.message}`;
-      statusBox.className = "status-box mt-3 status-warn";
+      setStatus(`Camera error: ${error.message}`, "status-warn");
       start.disabled = false;
       setProcessing(false);
     }
@@ -92,7 +128,8 @@ document.addEventListener("DOMContentLoaded", function () {
     start.disabled = false;
     loading?.classList.add("d-none");
     inFlight = false;
+    updateConfidence(0);
     setProcessing(false);
-    statusBox.textContent = "Camera stopped.";
+    setStatus("Camera stopped.", "");
   });
 });

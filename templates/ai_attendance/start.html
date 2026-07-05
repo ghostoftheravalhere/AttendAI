@@ -15,13 +15,22 @@
       <video id="aiVideo" class="camera-preview" autoplay muted playsinline></video>
       <canvas id="aiCanvas" class="d-none"></canvas>
       <div id="aiStatus" class="status-box mt-3">Camera stopped.</div>
+      <div class="confidence-meter mt-3" aria-live="polite">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>Recognition confidence</span>
+          <strong id="aiConfidenceLabel">0%</strong>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Recognition confidence">
+          <div id="aiConfidenceBar" class="progress-bar" style="width: 0%"></div>
+        </div>
+      </div>
       <div id="aiLoading" class="recognition-loading mt-3 d-none">
         <span class="scan-orb"><span></span></span>
         <span>Scanning face signature...</span>
       </div>
       <div class="d-flex gap-2 mt-3">
         <button class="btn btn-primary" id="startCamera" type="button" data-default-label="Start Recognition"><i class="bi bi-play-circle"></i> Start Recognition</button>
-        <button class="btn btn-outline-danger" id="stopCamera" type="button"><i class="bi bi-stop-circle"></i> Stop</button>
+        <button class="btn btn-outline-danger" id="stopCamera" type="button" disabled><i class="bi bi-stop-circle"></i> Stop</button>
       </div>
     </div>
   </div>

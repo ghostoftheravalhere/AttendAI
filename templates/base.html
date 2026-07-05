@@ -18,7 +18,6 @@
         <span class="brand-mark"><i class="bi bi-camera-reels"></i></span>
         <span class="brand-copy"><span class="brand-text">AttendAI</span><span class="brand-subtitle">Smart Attendance System</span></span>
       </a>
-      <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Toggle sidebar"><i class="bi bi-layout-sidebar-inset"></i></button>
     </div>
     {% if user.is_authenticated %}
       <div class="sidebar-user">
@@ -43,7 +42,7 @@
   <main class="content">
     <header class="topbar">
       <div>
-        <div class="text-muted small">Internship demo ready</div>
+        <div class="text-muted small">Smart attendance workspace</div>
         <h1 class="h4 mb-0">{% block page_title %}Dashboard{% endblock %}</h1>
       </div>
       <div class="d-flex align-items-center gap-2">
@@ -65,7 +64,7 @@
     {% endfor %}
     </div>
     {% block content %}{% endblock %}
-    <footer class="app-footer">&copy; 2026 AttendAI | Developed by Mehil Raval | Version 1.0</footer>
+    <footer class="app-footer">&copy; 2026 AttendAI | Version 1.0</footer>
   </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

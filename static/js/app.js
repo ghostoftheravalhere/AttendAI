@@ -74,15 +74,6 @@ function animateCounters() {
 }
 
 function setupSidebar() {
-  const toggle = document.querySelector("[data-sidebar-toggle]");
-  if (localStorage.getItem("attendai-sidebar") === "collapsed") {
-    document.body.classList.add("sidebar-collapsed");
-  }
-  toggle?.addEventListener("click", () => {
-    document.body.classList.toggle("sidebar-collapsed");
-    localStorage.setItem("attendai-sidebar", document.body.classList.contains("sidebar-collapsed") ? "collapsed" : "expanded");
-  });
-
   const currentPath = window.location.pathname;
   document.querySelectorAll(".sidebar .nav-link").forEach((link) => {
     const href = link.getAttribute("href") || "";
